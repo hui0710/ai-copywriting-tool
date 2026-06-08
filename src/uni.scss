@@ -1,0 +1,48 @@
+/* uni.scss - 全局SCSS变量 */
+
+/* 主色调 */
+$primary-color: #8B5CF6;
+$primary-light: #A78BFA;
+$primary-dark: #6D28D9;
+
+/* 背景色 */
+$bg-color: #FAF5FF;
+$bg-white: #FFFFFF;
+
+/* 文字色 */
+$text-primary: #333333;
+$text-secondary: #666666;
+$text-muted: #999999;
+$text-light: #CCCCCC;
+
+/* 功能色 */
+$success-color: #10B981;
+$warning-color: #F59E0B;
+$danger-color: #EF4444;
+$info-color: #3B82F6;
+
+/* 圆角 */
+$radius-sm: 12rpx;
+$radius-md: 20rpx;
+$radius-lg: 32rpx;
+$radius-xl: 48rpx;
+
+/* 间距 */
+$spacing-xs: 8rpx;
+$spacing-sm: 16rpx;
+$spacing-md: 24rpx;
+$spacing-lg: 32rpx;
+$spacing-xl: 48rpx;
+
+/* 字号 */
+$font-xs: 22rpx;
+$font-sm: 24rpx;
+$font-md: 28rpx;
+$font-lg: 32rpx;
+$font-xl: 36rpx;
+$font-xxl: 40rpx;
+
+/* 阴影 */
+$shadow-sm: 0 4rpx 12rpx rgba(139, 92, 246, 0.06);
+$shadow-md: 0 8rpx 24rpx rgba(139, 92, 246, 0.1);
+$shadow-lg: 0 16rpx 48rpx rgba(139, 92, 246, 0.15);
