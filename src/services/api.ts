@@ -1,24 +1,77 @@
 import type { ChatMessage, AIResponse } from '@/types'
+import { getApiKey } from '@/utils/storage'
 
 /** DeepSeek API 配置 */
 const API_BASE = 'https://api.deepseek.com/v1/chat/completions'
-const API_KEY = 'sk-your-deepseek-api-key-here' // 替换为真实API Key
 const MODEL = 'deepseek-chat'
+
+/** 获取 API Key：优先 localStorage，其次环境变量 */
+function resolveApiKey(): string {
+  // 1. 优先从 localStorage 读取（用户在设置页输入的）
+  const storedKey = getApiKey()
+  if (storedKey) return storedKey
+
+  // 2. 其次从环境变量读取（H5端 .env 文件配置）
+  // @ts-ignore - uni-app 小程序端不存在 import.meta.env
+  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_DEEPSEEK_API_KEY) {
+    const envKey = import.meta.env.VITE_DEEPSEEK_API_KEY
+    // 过滤掉占位符
+    if (envKey && envKey !== 'sk-your-deepseek-api-key-here') {
+      return envKey
+    }
+  }
+
+  return ''
+}
+
+/** 检查 API Key 是否已配置 */
+export function isApiKeyConfigured(): boolean {
+  return resolveApiKey() !== ''
+}
+
+/** 构建 Authorization header */
+function buildAuthHeader(): Record<string, string> {
+  const apiKey = resolveApiKey()
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${apiKey}`
+  }
+}
+
+/** 处理 API 错误，返回用户友好的错误信息 */
+function handleApiError(statusCode: number): string {
+  switch (statusCode) {
+    case 401:
+      return 'API Key无效或未配置，请检查设置'
+    case 402:
+      return 'API余额不足，请充值后重试'
+    case 429:
+      return '请求过于频繁，请稍后再试'
+    case 500:
+    case 502:
+    case 503:
+      return 'AI服务暂时不可用，请稍后再试'
+    default:
+      return `请求失败（${statusCode}），请稍后重试`
+  }
+}
 
 /** 非流式请求 */
 export async function chatCompletion(
   messages: ChatMessage[],
   options?: { temperature?: number; max_tokens?: number }
 ): Promise<string> {
+  const apiKey = resolveApiKey()
+  if (!apiKey) {
+    throw new Error('请先配置API Key')
+  }
+
   try {
     const res = await new Promise<AIResponse>((resolve, reject) => {
       uni.request({
         url: API_BASE,
         method: 'POST',
-        header: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${API_KEY}`
-        },
+        header: buildAuthHeader(),
         data: {
           model: MODEL,
           messages,
@@ -30,7 +83,7 @@ export async function chatCompletion(
           if (response.statusCode === 200) {
             resolve(response.data as AIResponse)
           } else {
-            reject(new Error(`API Error: ${response.statusCode}`))
+            reject(new Error(handleApiError(response.statusCode)))
           }
         },
         fail: (err) => {
@@ -54,6 +107,13 @@ export function chatCompletionStream(
   onError: (error: Error) => void,
   options?: { temperature?: number; max_tokens?: number }
 ): () => void {
+  // 先检查 API Key
+  const apiKey = resolveApiKey()
+  if (!apiKey) {
+    onError(new Error('请先配置API Key'))
+    return () => {}
+  }
+
   let aborted = false
   let fullText = ''
 
@@ -67,10 +127,7 @@ export function chatCompletionStream(
     try {
       const response = await fetch(API_BASE, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${API_KEY}`
-        },
+        headers: buildAuthHeader(),
         body: JSON.stringify({
           model: MODEL,
           messages,
@@ -81,7 +138,7 @@ export function chatCompletionStream(
       })
 
       if (!response.ok) {
-        throw new Error(`API Error: ${response.status}`)
+        throw new Error(handleApiError(response.status))
       }
 
       const reader = response.body?.getReader()
@@ -137,10 +194,7 @@ export function chatCompletionStream(
     url: API_BASE,
     method: 'POST',
     enableChunkedTransfer: true,
-    header: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${API_KEY}`
-    },
+    header: buildAuthHeader(),
     data: {
       model: MODEL,
       messages,
@@ -148,7 +202,11 @@ export function chatCompletionStream(
       max_tokens: options?.max_tokens ?? 2000,
       stream: true
     },
-    success: () => {},
+    success: (res) => {
+      if (res.statusCode !== 200 && !aborted) {
+        onError(new Error(handleApiError(res.statusCode)))
+      }
+    },
     fail: (err) => {
       if (!aborted) {
         onError(new Error(err.errMsg || '请求失败'))

@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import type { Scene, CopyItem, ChatMessage } from '@/types'
-import { chatCompletionStream } from '@/services/api'
+import { chatCompletionStream, isApiKeyConfigured } from '@/services/api'
 import { generateId } from '@/utils/storage'
 
 /** 解析AI输出为结构化结果 */
@@ -108,6 +108,18 @@ export function useAI() {
     streamingText.value = ''
     results.value = []
     error.value = ''
+
+    // 检查 API Key 是否已配置
+    if (!isApiKeyConfigured()) {
+      error.value = '请先配置API Key'
+      isLoading.value = false
+      uni.showModal({
+        title: '提示',
+        content: '请先在「我的」页面配置 DeepSeek API Key 后再使用',
+        showCancel: false
+      })
+      return []
+    }
 
     const userPrompt = buildUserPrompt(scene, inputs)
 

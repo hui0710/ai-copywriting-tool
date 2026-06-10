@@ -12,8 +12,8 @@ export function useQuota() {
     const today = getToday()
     if (quota.value.lastResetDate !== today) {
       quota.value = {
-        remaining: 3,
-        totalFree: 3,
+        remaining: 10,
+        totalFree: 10,
         adEarned: 0,
         shareEarned: 0,
         lastResetDate: today

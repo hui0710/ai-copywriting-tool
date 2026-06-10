@@ -41,8 +41,8 @@ export function removeStorage(key: string): void {
 // ========== 配额相关 ==========
 export function getQuotaInfo(): QuotaInfo {
   return getStorage<QuotaInfo>('quota', {
-    remaining: 3,
-    totalFree: 3,
+    remaining: 10,
+    totalFree: 10,
     adEarned: 0,
     shareEarned: 0,
     lastResetDate: getToday()
@@ -81,6 +81,15 @@ export function getSettings(): AppSettings {
 
 export function setSettings(settings: AppSettings): void {
   setStorage('settings', settings)
+}
+
+// ========== API Key ==========
+export function getApiKey(): string {
+  return getStorage<string>('api_key', '')
+}
+
+export function setApiKey(key: string): void {
+  setStorage('api_key', key)
 }
 
 // ========== 工具函数 ==========
