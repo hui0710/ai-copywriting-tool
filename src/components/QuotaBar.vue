@@ -8,9 +8,16 @@
       </text>
       <text class="quota-bar__text">次</text>
     </view>
+    <!-- #ifdef MP-WEIXIN -->
     <view v-if="remaining <= 1" class="quota-bar__right" @click="$emit('recharge')">
       <text class="quota-bar__recharge">获取更多次数 →</text>
     </view>
+    <!-- #endif -->
+    <!-- #ifdef H5 -->
+    <view v-if="remaining <= 1" class="quota-bar__right">
+      <text class="quota-bar__recharge" style="color: #EF4444;">今日次数即将用完</text>
+    </view>
+    <!-- #endif -->
   </view>
 </template>
 

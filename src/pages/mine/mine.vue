@@ -72,11 +72,13 @@
         <text class="menu-item__text">我的收藏</text>
         <text class="menu-item__arrow">›</text>
       </view>
+      <!-- #ifdef MP-WEIXIN -->
       <view class="menu-item" @click="showQuotaTip">
         <text class="menu-item__icon">⚡</text>
         <text class="menu-item__text">获取次数</text>
         <text class="menu-item__arrow">›</text>
       </view>
+      <!-- #endif -->
       <view class="menu-item" @click="showMemberTip">
         <text class="menu-item__icon">👑</text>
         <text class="menu-item__text">开通会员</text>
@@ -118,8 +120,10 @@
       <text class="version__disclaimer">AI生成内容仅供参考，请自行判断后使用。本工具不对生成内容的准确性负责。</text>
     </view>
 
+    <!-- #ifdef MP-WEIXIN -->
     <!-- 广告弹窗 -->
     <AdReward v-model:visible="showAdDialog" @rewarded="onRewarded" />
+    <!-- #endif -->
   </view>
 </template>
 

@@ -85,8 +85,10 @@
       <TypeWriter :text="streamingText" :speed="20" />
     </view>
 
+    <!-- #ifdef MP-WEIXIN -->
     <!-- 广告弹窗 -->
     <AdReward v-model:visible="showAdDialog" @rewarded="onRewarded" />
+    <!-- #endif -->
   </view>
 </template>
 
@@ -158,7 +160,16 @@ async function handleGenerate() {
 
   // 检查次数
   if (isExhausted.value) {
+    // #ifdef MP-WEIXIN
     showAdDialog.value = true
+    // #endif
+    // #ifdef H5
+    uni.showModal({
+      title: '次数已用完',
+      content: '今日次数已用完，明天再来吧！',
+      showCancel: false
+    })
+    // #endif
     return
   }
 

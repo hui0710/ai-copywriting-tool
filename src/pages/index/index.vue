@@ -19,8 +19,10 @@
       </view>
     </view>
 
+    <!-- #ifdef MP-WEIXIN -->
     <!-- 广告弹窗 -->
     <AdReward v-model:visible="showAdDialog" @rewarded="onRewarded" />
+    <!-- #endif -->
   </view>
 </template>
 
